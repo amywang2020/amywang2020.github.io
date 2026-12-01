@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Subtext demo · Amy Wang</title>
+<link rel="icon" href="../../favicon.ico">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+<link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <div class="bar"><span id="title"></span><span>THE DRAFT</span><span id="step-number"></span></div>
+  <div class="columns">
+    <div id="story-box" class="story"></div>
+    <div id="chat"></div>
+  </div>
+  <div class="foot">
+    <button type="button" id="next-button"><span class="dim">[space]</span> next</button>
+    <button type="button" id="back-button"><span class="dim">[b]</span> back</button>
+    <button type="button" id="window-button"><span class="dim">[e]</span> open the edit</button>
+    <button type="button" id="restart-button"><span class="dim">[esc]</span> start over</button>
+  </div>
+</main>
+<div class="scanlines" aria-hidden="true"></div>
+<div class="vignette" aria-hidden="true"></div>
+
+<script src="story.js"></script>
+<script src="demo.js"></script>
+<script>
+const storyBox = document.getElementById('story-box');
+const chat = document.getElementById('chat');
+
+let step = 0;
+let typed = 0;
+let typingText = null;
+
+function messageLength() {
+  if (step > 0 && steps[step - 1].text) {
+    return steps[step - 1].text.length;
+  }
+  return 0;
+}
+
+function drawStory() {
+  storyBox.textContent = '';
+  let position = 0;
+  let marker = null;
+  for (const edit of edits) {
+    addStoryText(storyBox, story.slice(position, edit.end));
+    if (edit.step === step) {
+      marker = makeCursor();
+      storyBox.append(marker);
+    }
+    position = edit.end;
+  }
+  addStoryText(storyBox, story.slice(position));
+
+  if (marker !== null) {
+    marker.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+}
+
+function drawChat() {
+  chat.textContent = '';
+  typingText = null;
+  for (let i = 0; i < step; i++) {
+    const message = steps[i];
+    if (!message.text) {
+      continue;
+    }
+    const row = document.createElement('div');
+    row.classList.add('message', message.from);
+
+    const label = document.createElement('span');
+    label.classList.add('label');
+    label.textContent = message.from.toUpperCase();
+
+    const words = document.createElement('span');
+    const text = document.createElement('span');
+    text.textContent = message.text;
+    words.append(text);
+
+    if (i === step - 1) {
+      words.append(makeCursor());
+      typingText = text;
+    }
+
+    row.append(label, words);
+    chat.append(row);
+  }
+  showTyped();
+}
+
+function showTyped() {
+  if (typingText === null) {
+    return;
+  }
+  typingText.textContent = steps[step - 1].text.slice(0, Math.max(0, typed));
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function typeMore() {
+  if (typed < messageLength()) {
+    typed = typed + 1;
+    showTyped();
+  }
+}
+
+function draw() {
+  document.getElementById('step-number').textContent = step + ' / ' + steps.length;
+  localStorage.setItem('subtextDemoStep', String(step));
+  drawStory();
+  drawChat();
+}
+
+function next() {
+  if (typed < messageLength()) {
+    typed = messageLength();
+    showTyped();
+  } else if (step < steps.length) {
+    step = step + 1;
+    if (steps[step - 1].from === 'model') {
+      typed = -20;
+    } else {
+      typed = 0;
+    }
+    draw();
+  }
+}
+
+function back() {
+  if (step > 0) {
+    step = step - 1;
+    typed = messageLength();
+    draw();
+  }
+}
+
+function restart() {
+  step = 0;
+  typed = 0;
+  draw();
+}
+
+function openEdits() {
+  window.open('edits.html' + window.location.search, 'subtext-edits', 'width=1000,height=750');
+}
+
+document.addEventListener('keydown', function (event) {
+  const key = event.key;
+  if (key === ' ' || key === 'Enter' || key === 'ArrowRight') {
+    event.preventDefault();
+    next();
+  } else if (key === 'b' || key === 'ArrowLeft') {
+    back();
+  } else if (key === 'e') {
+    openEdits();
+  } else if (key === 'Escape') {
+    restart();
+  }
+});
+
+window.addEventListener('storage', function (event) {
+  if (event.key === 'subtextDemoKey') {
+    const name = event.newValue.split(' ')[0];
+    if (name === 'next') {
+      next();
+    } else if (name === 'back') {
+      back();
+    } else if (name === 'restart') {
+      restart();
+    }
+  }
+});
+
+document.getElementById('next-button').addEventListener('click', next);
+document.getElementById('back-button').addEventListener('click', back);
+document.getElementById('window-button').addEventListener('click', openEdits);
+document.getElementById('restart-button').addEventListener('click', restart);
+
+draw();
+setInterval(typeMore, 25);
+</script>
+</body>
+</html>

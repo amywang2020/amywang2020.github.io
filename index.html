@@ -8,7 +8,6 @@
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="stylesheet" href="css/site.css">
   <style>
-    /* Fill the screen so the photo can sit at the bottom-left corner. */
     body {
       min-height: 100vh;
       display: flex;
@@ -18,14 +17,60 @@
     main {
       flex-grow: 1;
       display: flex;
-      align-items: flex-end;
-      padding: clamp(32px, 5vw, 72px) var(--side-margin) clamp(48px, 8vw, 120px);
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .intro {
+      box-sizing: border-box;
+      height: calc(clamp(24px, 4vw, 56px) + 514px);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      align-content: flex-start;
+      gap: 32px 56px;
+      padding: calc(clamp(24px, 4vw, 56px) + 40px) var(--side-margin) 0;
+    }
+
+    @media (max-width: 699px) {
+      main {
+        justify-content: flex-start;
+      }
+
+      .intro {
+        height: auto;
+        padding: clamp(16px, 2vw, 32px) var(--side-margin) 48px;
+      }
+    }
+
+    .portrait {
+      display: block;
+      flex-shrink: 0;
+      width: 200px;
+      height: auto;
+    }
+
+    .bio {
+      max-width: 300px;
+      margin: 0;
+      font-size: 0.9rem;
+      line-height: 1.6;
+    }
+
+    .bio a {
+      color: var(--ink);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .bio a:hover {
+      color: var(--ink-mid);
     }
   </style>
 </head>
 <body>
   <header class="site-header">
-    <a href="about.html" class="site-title">Amy Jane Wang</a>
+    <a href="./" class="site-title">Amy Jane Wang</a>
     <nav>
       <a href="timeline.html">timeline</a>
       <a href="works.html">publications</a>
@@ -35,10 +80,9 @@
   </header>
 
   <main>
-    <div class="cutout">
-      <img class="cutout-photo" src="photos/landing-photo.jpg" alt="Night photo under a stone archway with Amy's shape cut out of it">
-      <div class="cutout-hole"></div>
-      <img class="cutout-figure" src="photos/landing-figure.png" alt="Amy Jane Wang">
+    <div class="intro">
+      <img class="portrait" src="photos/headshot.jpg" width="593" height="537" alt="Amy Jane Wang">
+      <p class="bio">Hi! I'm Amy. I'm currently a senior at Stanford University, majoring in Symbolic Systems and minoring in Creative Writing - Prose. Find me on <a href="https://x.com/amjwang" target="_blank" rel="noopener">Twitter</a>, <a href="https://www.instagram.com/amyj.wang/" target="_blank" rel="noopener">Instagram</a>, <a href="https://www.linkedin.com/in/amjwang/" target="_blank" rel="noopener">LinkedIn</a>, and out in the world on a long, long hike.</p>
     </div>
   </main>
 </body>

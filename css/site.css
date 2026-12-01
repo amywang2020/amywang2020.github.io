@@ -1,7 +1,7 @@
 /*
-  site.css — styles shared by every main page (home, timeline, publications, about).
+  site.css — styles shared by every main page (home, timeline, publications, projects, reading).
 
-  Change a color, the font, or the header here and it updates on all four pages.
+  Change a color, the font, or the header here and it updates on all of them.
   Styles that only one page needs live in a <style> block inside that page.
 */
 
@@ -88,44 +88,4 @@ body {
     height: 16px;
     background: url(crayon-underline.svg) center / 100% 100% no-repeat;
   }
-}
-
-
-/* ── Cut-out photo (home and about pages) ──────────────────────────────────
-   Three stacked layers:
-     1. .cutout-photo  — the night photo
-     2. .cutout-hole   — a block of background color, masked to Amy's silhouette,
-                         so it looks like a hole where she was standing
-     3. .cutout-figure — Amy herself, shifted right of the hole
-   To move the figure, change left: on .cutout-figure.
-*/
-
-.cutout {
-  position: relative;
-  width: 100%;
-  max-width: 662px;
-}
-
-.cutout-photo {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
-.cutout-hole {
-  position: absolute;
-  inset: 0;
-  background: var(--background);
-  -webkit-mask-image: url(../photos/landing-hole.png);
-  mask-image: url(../photos/landing-hole.png);
-  -webkit-mask-size: 100% 100%;
-  mask-size: 100% 100%;
-}
-
-.cutout-figure {
-  position: absolute;
-  left: 42.094%;
-  bottom: 0;
-  width: 35.429%;
-  height: auto;
 }
