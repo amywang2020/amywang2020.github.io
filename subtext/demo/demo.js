@@ -1,7 +1,4 @@
 const settings = new URLSearchParams(window.location.search);
-if (settings.get('crt') === '0') {
-  document.body.classList.add('flat');
-}
 if (settings.get('color') === 'amber' || settings.get('color') === 'white') {
   document.body.classList.add(settings.get('color'));
 }
