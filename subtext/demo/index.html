@@ -11,7 +11,7 @@
 </head>
 <body>
 <main>
-  <div class="bar"><span id="title"></span><span>THE DRAFT</span><span id="step-number"></span></div>
+  <div class="bar"><span id="title"></span><span>SUBTEXT</span><span id="edit-number"></span></div>
   <div class="columns">
     <div id="story-box" class="story"></div>
     <div id="chat"></div>
@@ -19,7 +19,7 @@
   <div class="foot">
     <button type="button" id="next-button"><span class="dim">[space]</span> next</button>
     <button type="button" id="back-button"><span class="dim">[b]</span> back</button>
-    <button type="button" id="window-button"><span class="dim">[e]</span> open the edit</button>
+    <button type="button" id="clean-button"><span class="dim">[c]</span> <span id="clean-label">clean copy</span></button>
     <button type="button" id="restart-button"><span class="dim">[esc]</span> start over</button>
   </div>
 </main>
@@ -46,19 +46,26 @@ function messageLength() {
 function drawStory() {
   storyBox.textContent = '';
   let position = 0;
-  let marker = null;
+  let done = 0;
+  let newest = null;
   for (const edit of edits) {
     addStoryText(storyBox, story.slice(position, edit.end));
-    if (edit.step === step) {
-      marker = makeCursor();
-      storyBox.append(marker);
+    if (edit.step <= step) {
+      const newText = document.createElement('ins');
+      addStoryText(newText, edit.text);
+      storyBox.append('\n\n', newText);
+      if (edit.step === step) {
+        newest = newText;
+      }
+      done = done + 1;
     }
     position = edit.end;
   }
   addStoryText(storyBox, story.slice(position));
+  document.getElementById('edit-number').textContent = done + ' / ' + edits.length + ' edits';
 
-  if (marker !== null) {
-    marker.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  if (newest !== null) {
+    newest.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
 }
 
@@ -109,8 +116,6 @@ function typeMore() {
 }
 
 function draw() {
-  document.getElementById('step-number').textContent = step + ' / ' + steps.length;
-  localStorage.setItem('subtextDemoStep', String(step));
   drawStory();
   drawChat();
 }
@@ -142,10 +147,16 @@ function restart() {
   step = 0;
   typed = 0;
   draw();
+  storyBox.scrollTop = 0;
 }
 
-function openEdits() {
-  window.open('edits.html' + window.location.search, 'subtext-edits', 'width=1000,height=750');
+function toggleClean() {
+  document.body.classList.toggle('clean');
+  if (document.body.classList.contains('clean')) {
+    document.getElementById('clean-label').textContent = 'show edits';
+  } else {
+    document.getElementById('clean-label').textContent = 'clean copy';
+  }
 }
 
 document.addEventListener('keydown', function (event) {
@@ -155,29 +166,16 @@ document.addEventListener('keydown', function (event) {
     next();
   } else if (key === 'b' || key === 'ArrowLeft') {
     back();
-  } else if (key === 'e') {
-    openEdits();
+  } else if (key === 'c') {
+    toggleClean();
   } else if (key === 'Escape') {
     restart();
   }
 });
 
-window.addEventListener('storage', function (event) {
-  if (event.key === 'subtextDemoKey') {
-    const name = event.newValue.split(' ')[0];
-    if (name === 'next') {
-      next();
-    } else if (name === 'back') {
-      back();
-    } else if (name === 'restart') {
-      restart();
-    }
-  }
-});
-
 document.getElementById('next-button').addEventListener('click', next);
 document.getElementById('back-button').addEventListener('click', back);
-document.getElementById('window-button').addEventListener('click', openEdits);
+document.getElementById('clean-button').addEventListener('click', toggleClean);
 document.getElementById('restart-button').addEventListener('click', restart);
 
 draw();
